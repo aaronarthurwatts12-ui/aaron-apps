@@ -505,7 +505,7 @@ Raised for charity - £1,716,362</textarea>
       list.push({ kind: 'stat', dur: ph.length ? Math.max(pace, 3.4 + ph.length * .7) : pace, fg: look.fg, stat: s, look, idx: i, photos: ph });
     });
     if (cfg.stats.length) list.push({ kind: 'summary', dur: Math.max(6, 3.5 + cfg.stats.length * .35), fg: C.white });
-    list.push({ kind: 'outro', dur: 4.8, fg: C.white });
+    list.push({ kind: 'outro', dur: 6, fg: C.white });
     let t = 0;
     list.forEach((s, i) => { s.start = t; s.i = i; t += s.dur; });
     scenes = list; total = t;
@@ -537,14 +537,19 @@ Raised for charity - £1,716,362</textarea>
         ctx.restore();
       }
       ctx.shadowColor = 'transparent';
-      textLines(['Let\'s look back at our year.'], `500 48px ${BODY}`, 48, W / 2, 1640, C.white, lt, 1.7);
+      textLines(['Let\'s look back at the year.'], `500 48px ${BODY}`, 48, W / 2, 1640, C.white, lt, 1.7);
     }
     else if (s.kind === 'lead') {
       fillBg(C.corp);
       motifs.squares(lt, { a: C.red, b: C.eViolet });
-      const t1 = fitWrap(`${year} was a big year.`, 700, DISPLAY, 128, 60, W * .82, 3);
+      // Narrow the measure until the last line isn't a lone word.
+      let t1;
+      for (let mw = W * .82; mw >= W * .5; mw -= 20) {
+        t1 = fitWrap(`${year} was a huge year at MHR.`, 700, DISPLAY, 120, 60, mw, 4);
+        if (t1.lines.length < 2 || t1.lines[t1.lines.length - 1].includes(' ')) break;
+      }
       const h1 = textLines(t1.lines, t1.font, t1.size, W / 2, 760, C.white, lt, .15);
-      const t2 = fitWrap('Here\'s what we achieved together.', 600, DISPLAY, 80, 44, W * .8, 4);
+      const t2 = fitWrap('Here\'s how we made an impact on the world of work.', 600, DISPLAY, 76, 44, W * .8, 4);
       textLines(t2.lines, t2.font, t2.size, W / 2, 760 + h1 + 90, '#ff8aa1', lt, .9);
     }
     else if (s.kind === 'stat') {
@@ -628,13 +633,28 @@ Raised for charity - £1,716,362</textarea>
     else if (s.kind === 'outro') {
       fillBg(C.red);
       motifs.waves(lt, { a: C.lightRed, b: '#e01a3c' });
-      drawLogo(W / 2, 640, 300, 'white', easeBack(prog(lt, .15, .7)));
+      drawLogo(W / 2, 520, 260, 'white', easeBack(prog(lt, .15, .7)));
       ctx.shadowColor = 'rgba(0,0,0,.2)'; ctx.shadowBlur = 24;
-      const t1 = fitWrap(`Thank you for a brilliant ${year}`, 700, DISPLAY, 112, 60, W * .84, 3);
-      const h1 = textLines(t1.lines, t1.font, t1.size, W / 2, 1000, C.white, lt, .6);
-      textLines([`Here's to ${Number(year) + 1}.`], `600 72px ${DISPLAY}`, 72, W / 2, 1000 + h1 + 80, C.white, lt, 1.2);
+      const t1 = fitWrap(`Thank you for an incredible ${year}`, 700, DISPLAY, 108, 60, W * .84, 3);
+      const h1 = textLines(t1.lines, t1.font, t1.size, W / 2, 860, C.white, lt, .6);
+      // Soft call to action: question, then a white "Get in touch" pill and the web address.
+      const cta = fitWrap(`Want to be part of a fantastic ${Number(year) + 1}?`, 600, DISPLAY, 68, 44, W * .8, 3);
+      const ctaY = 860 + h1 + 70;
+      const h2 = textLines(cta.lines, cta.font, cta.size, W / 2, ctaY, C.white, lt, 1.3);
       ctx.shadowColor = 'transparent';
-      textLines(['mhrglobal.com'], `600 44px ${BODY}`, 44, W / 2, H - 150, 'rgba(255,255,255,.9)', lt, 1.6);
+      const pp = easeBack(prog(lt, 2.0, .6)), pillY = ctaY + h2 + 70;
+      if (pp > 0) {
+        ctx.save(); ctx.translate(W / 2, pillY); ctx.scale(pp, pp);
+        ctx.font = `700 64px ${DISPLAY}`;
+        const pw = ctx.measureText('Get in touch').width + 140;
+        ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 8;
+        ctx.fillStyle = C.white; rr(-pw / 2, -70, pw, 140, 70); ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.fillStyle = C.red; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('Get in touch', 0, 4);
+        ctx.restore();
+      }
+      textLines(['mhrglobal.com'], `600 52px ${BODY}`, 52, W / 2, pillY + 170, C.white, lt, 2.4);
     }
     ctx.restore();
   }
