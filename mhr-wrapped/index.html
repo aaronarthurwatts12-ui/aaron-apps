@@ -70,7 +70,7 @@ main { max-width: 1280px; margin: 0 auto; padding-block: 24px 48px; padding-left
 code { font-family: var(--font-body); font-weight: 600; }
 
 label { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--fg-muted); display: grid; gap: 6px; }
-input[type=text], input[type=number], textarea { font: 15px var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%; min-width: 0; text-transform: none; letter-spacing: 0; }
+input[type=text], input[type=number], textarea, select { font: 15px var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%; min-width: 0; text-transform: none; letter-spacing: 0; }
 textarea { resize: vertical; min-height: 120px; font-family: var(--font-body); font-size: 13px; }
 input:focus-visible, textarea:focus-visible, button:focus-visible, input[type=range]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .row2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
@@ -97,8 +97,6 @@ button:disabled { opacity: .5; cursor: not-allowed; }
   .stat .tools { grid-column: 1 / 4; justify-content: flex-end; }
 }
 
-.charity-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, 1fr); gap: 12px; }
-@media (max-width: 620px) { .charity-grid { grid-template-columns: minmax(0, 1fr); } }
 .photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .photos:empty { display: none; }
 .photo { position: relative; aspect-ratio: 4 / 5; max-width: 100%; border-radius: 8px; overflow: hidden; background: var(--surface-2); }
@@ -149,11 +147,14 @@ video#result { width: 100%; max-height: 50vh; border-radius: 8px; background: #0
 
     <section class="panel" aria-labelledby="h-data">
       <h2 id="h-data"><span class="step">2</span>Stats</h2>
-      <p class="hint">Paste one stat per line, like <code>Customers onboarded - 1,250</code>, then press Use pasted data. Or edit the rows below directly. Each stat gets its own slide, in this order. The figures shown are examples: replace them with the real numbers.</p>
-      <textarea id="paste" spellcheck="false">Customers onboarded - 100
-Customer queries solved - 100
+      <p class="hint">Paste one stat per line, like <code>Customers onboarded - 1,250</code>, then press Use pasted data. Or edit the rows below directly. Each stat gets its own slide, in this order.</p>
+      <textarea id="paste" spellcheck="false">New customers onboarded - 186
+Customers re-signed with MHR - 200
 People paid via our software - 100
-Payroll accuracy - 99.9%</textarea>
+Payroll accuracy - 99.9%
+Customer queries solved - 100
+Attendees at our biggest ever event - 1,000
+Raised for charity - £1,716,362</textarea>
       <div class="actions">
         <button type="button" id="parse">Use pasted data</button>
         <span class="hint" id="parseMsg"></span>
@@ -163,27 +164,16 @@ Payroll accuracy - 99.9%</textarea>
       <div class="actions"><button type="button" id="addStat">+ Add stat</button></div>
     </section>
 
-    <section class="panel" aria-labelledby="h-charity">
-      <h2 id="h-charity"><span class="step">3</span>Charity</h2>
-      <p class="hint">Gets its own slide after the stats, then a photo slide of MHR colleagues at charity events.</p>
-      <div class="charity-grid">
-        <label for="chLead">Lead-in line
-          <input type="text" id="chLead" value="Together, we raised" autocomplete="off">
-        </label>
-        <label for="chValue">Money raised
-          <input type="text" id="chValue" value="£10,000" autocomplete="off" inputmode="decimal">
-        </label>
-        <label for="chLabel">Label
-          <input type="text" id="chLabel" value="for charity" autocomplete="off">
-        </label>
-      </div>
-      <label for="chCaption">Photo slide heading
-        <input type="text" id="chCaption" value="Out in the community" autocomplete="off">
+    <section class="panel" aria-labelledby="h-photos">
+      <h2 id="h-photos"><span class="step">3</span>Event photos</h2>
+      <p class="hint">Photos appear on one stat's slide, below its number. Up to 4 photos or screenshots.</p>
+      <label for="photoStat">Show photos on
+        <select id="photoStat"></select>
       </label>
       <div class="photos" id="photos"></div>
       <div class="actions">
-        <span class="file-btn"><button type="button" tabindex="-1" id="addPhotosBtn">Add photos…</button><input type="file" id="photoFiles" accept="image/png,image/jpeg,image/webp" multiple aria-label="Add charity event photos"></span>
-        <span class="hint" id="photoMsg">Up to 4 photos or screenshots. Leave empty to skip the photo slide.</span>
+        <span class="file-btn"><button type="button" tabindex="-1" id="addPhotosBtn">Add photos…</button><input type="file" id="photoFiles" accept="image/png,image/jpeg,image/webp" multiple aria-label="Add event photos"></span>
+        <span class="hint" id="photoMsg">No photos yet. The slide works without them.</span>
       </div>
     </section>
 
@@ -253,8 +243,8 @@ Payroll accuracy - 99.9%</textarea>
     { bg: C.lightRed, fg: C.corp, a: C.red, b: C.pink, motif: 'dots' },
     { bg: C.purple, fg: C.white, a: C.pink, b: C.lightViolet, motif: 'squares' }
   ];
-  const LEADS = ['This year, we welcomed', 'Our teams solved', 'Every payday, we were there.', 'And our payroll accuracy hit',
-    'Not to brag, but…', 'Look at this one.', 'We smashed through', 'And let\'s not forget'];
+  const LEADS = ['This year, we welcomed', 'And they keep coming back.', 'Every payday, we were there.', 'And our payroll accuracy hit',
+    'Our teams solved', 'We ran our biggest ever event.', 'And we didn\'t stop there.', 'Not to brag, but…', 'Look at this one.'];
   const CHARITY_LOOK = { bg: C.pink, fg: C.white, a: C.lightRed, b: C.purple, motif: 'hearts' };
   const MAX_PHOTOS = 4;
 
@@ -266,7 +256,8 @@ Payroll accuracy - 99.9%</textarea>
   const $ = id => document.getElementById(id);
   let stats = [];
   let audio = { buffer: null, name: '' };
-  let photos = []; // [{ img, src }] charity event photos
+  let photos = []; // [{ img, src }] event photos
+  let photoStat = null; // the stat object whose slide shows the photos
   let scenes = [], total = 0;
 
   // ---------- Helpers ----------
@@ -453,6 +444,37 @@ Payroll accuracy - 99.9%</textarea>
     ctx.globalAlpha = 1;
   };
 
+  // Photo frames for the lower half of a stat slide, tilted like prints on a table.
+  const PHOTO_SLOTS = {
+    1: [[540, 1340, 860, 680, -2]],
+    2: [[320, 1340, 480, 640, -4], [760, 1360, 480, 640, 3]],
+    3: [[220, 1350, 380, 540, -5], [540, 1320, 380, 540, 2], [860, 1360, 380, 540, -3]],
+    4: [[300, 1150, 450, 360, -3], [780, 1140, 450, 360, 3], [300, 1540, 450, 360, 3], [780, 1550, 450, 360, -2]]
+  };
+  function drawPhotos(imgs, lt, start, dur) {
+    const slots = PHOTO_SLOTS[imgs.length] || [];
+    imgs.forEach((ph, i) => {
+      const [x, y, w, h, rot] = slots[i];
+      const t0 = start + i * .3, pIn = easeBack(prog(lt, t0, .6));
+      if (pIn <= 0) return;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot * Math.PI / 180); ctx.scale(.7 + .3 * pIn, .7 + .3 * pIn);
+      ctx.globalAlpha = clamp(pIn);
+      ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 12;
+      ctx.fillStyle = C.white; rr(-w / 2, -h / 2, w, h, 18); ctx.fill();
+      ctx.shadowColor = 'transparent';
+      const b = 14, iw = w - b * 2, ih = h - b * 2;
+      ctx.save(); rr(-iw / 2, -ih / 2, iw, ih, 8); ctx.clip();
+      // Cover-fit with a slow zoom so stills feel alive.
+      const img = ph.img, zoom = 1 + .06 * clamp((lt - t0) / dur);
+      const sc = Math.max(iw / img.naturalWidth, ih / img.naturalHeight) * zoom;
+      const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+      ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      ctx.restore();
+      ctx.restore();
+    });
+    ctx.globalAlpha = 1;
+  }
+
   function fillBg(color) { ctx.fillStyle = color; ctx.fillRect(0, 0, W, H); }
   function gradientBg(t) {
     const g = ctx.createLinearGradient(-W * .2 + Math.sin(t * .6) * 200, 0, W * 1.2, H);
@@ -477,10 +499,12 @@ Payroll accuracy - 99.9%</textarea>
     const list = [];
     list.push({ kind: 'intro', dur: 4.6, fg: C.white });
     list.push({ kind: 'lead', dur: 3.4, fg: C.white });
-    cfg.stats.forEach((s, i) => list.push({ kind: 'stat', dur: pace, fg: LOOKS[i % LOOKS.length].fg, stat: s, look: LOOKS[i % LOOKS.length], idx: i }));
-    if (cfg.charity) list.push({ kind: 'stat', dur: pace, fg: CHARITY_LOOK.fg, stat: cfg.charity, look: CHARITY_LOOK, idx: cfg.stats.length });
-    if (cfg.photos.length) list.push({ kind: 'photos', dur: Math.max(pace, 2.6 + cfg.photos.length * .9), fg: C.white });
-    if (cfg.tiles.length) list.push({ kind: 'summary', dur: Math.max(6, 3.5 + cfg.tiles.length * .35), fg: C.white });
+    cfg.stats.forEach((s, i) => {
+      const look = /charit/i.test(s.label) ? CHARITY_LOOK : LOOKS[i % LOOKS.length];
+      const ph = s === cfg.photoStat ? cfg.photos : [];
+      list.push({ kind: 'stat', dur: ph.length ? Math.max(pace, 3.4 + ph.length * .7) : pace, fg: look.fg, stat: s, look, idx: i, photos: ph });
+    });
+    if (cfg.stats.length) list.push({ kind: 'summary', dur: Math.max(6, 3.5 + cfg.stats.length * .35), fg: C.white });
     list.push({ kind: 'outro', dur: 4.8, fg: C.white });
     let t = 0;
     list.forEach((s, i) => { s.start = t; s.i = i; t += s.dur; });
@@ -534,64 +558,33 @@ Payroll accuracy - 99.9%</textarea>
 
       const shadow = L.fg === C.white;
       if (shadow) { ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 28; }
+      // With photos the text moves up and shrinks so the photos get the lower half.
+      const hasPh = s.photos.length > 0;
+      const Y = hasPh ? { lead: 450, num: 625, numMax: 240, lab: 840, labMax: 64, labLines: 2 }
+                      : { lead: 900, num: 1010, numMax: 360, lab: 1290, labMax: 92, labLines: 3 };
       let leadH = 0;
       if (st.lead) {
         const lf = fitWrap(st.lead, 600, DISPLAY, 76, 44, W * .8, 3);
         leadH = lf.lines.length * lf.size * 1.12;
-        textLines(lf.lines, lf.font, lf.size, W / 2, 900 - leadH - 60, L.fg, lt, .15);
+        textLines(lf.lines, lf.font, lf.size, W / 2, Y.lead - leadH - 60, L.fg, lt, .15);
       }
       // Number: count up and pop
       const pv = parseValue(st.value);
       const countP = easeOut(prog(lt, .7, Math.min(1.6, s.dur * .4)));
       const pop = easeBack(prog(lt, .6, .55));
       const finalText = fmtValue(pv, 1);
-      const numFont = fitSingle(finalText, 800, DISPLAY, 360, W * .86);
+      const numFont = fitSingle(finalText, 800, DISPLAY, Y.numMax, W * .86);
       if (pop > 0) {
-        ctx.save(); ctx.translate(W / 2, 1010); ctx.scale(pop, pop);
+        ctx.save(); ctx.translate(W / 2, Y.num); ctx.scale(pop, pop);
         ctx.font = numFont; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = L.fg;
         ctx.fillText(fmtValue(pv, pv.num === null ? 1 : countP), 0, 0);
         ctx.restore();
       }
-      const lab = fitWrap(st.label, 700, DISPLAY, 92, 48, W * .84, 3);
-      textLines(lab.lines, lab.font, lab.size, W / 2, 1290, L.fg, lt, 1.25);
+      const lab = fitWrap(st.label, 700, DISPLAY, Y.labMax, 44, W * .84, Y.labLines);
+      textLines(lab.lines, lab.font, lab.size, W / 2, Y.lab, L.fg, lt, 1.25);
       ctx.shadowColor = 'transparent';
+      if (hasPh) drawPhotos(s.photos, lt, 1.6, s.dur);
       footer(L.fg, year, lt);
-    }
-    else if (s.kind === 'photos') {
-      fillBg(C.corp);
-      motifs.hearts(lt, { a: C.red, b: C.purple });
-      ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 24;
-      const cap = fitWrap(sceneCfg.caption, 700, DISPLAY, 96, 52, W * .84, 2);
-      textLines(cap.lines, cap.font, cap.size, W / 2, 290, C.white, lt, .1);
-      ctx.shadowColor = 'transparent';
-      const imgs = sceneCfg.photos;
-      const SLOTS = {
-        1: [[540, 1060, 860, 1080, -2]],
-        2: [[500, 800, 840, 560, -4], [580, 1390, 840, 560, 3]],
-        3: [[540, 760, 880, 520, -3], [300, 1360, 440, 540, 4], [780, 1380, 440, 540, -4]],
-        4: [[300, 800, 440, 560, -4], [780, 780, 440, 560, 3], [300, 1400, 440, 560, 3], [780, 1420, 440, 560, -3]]
-      }[imgs.length] || [];
-      imgs.forEach((ph, i) => {
-        const [x, y, w, h, rot] = SLOTS[i];
-        const pIn = easeBack(prog(lt, .35 + i * .3, .6));
-        if (pIn <= 0) return;
-        const a = clamp(pIn);
-        ctx.save(); ctx.translate(x, y); ctx.rotate(rot * Math.PI / 180); ctx.scale(.7 + .3 * pIn, .7 + .3 * pIn);
-        ctx.globalAlpha = a;
-        ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 12;
-        ctx.fillStyle = C.white; rr(-w / 2, -h / 2, w, h, 18); ctx.fill();
-        ctx.shadowColor = 'transparent';
-        const b = 16, iw = w - b * 2, ih = h - b * 2;
-        ctx.save(); rr(-iw / 2, -ih / 2, iw, ih, 8); ctx.clip();
-        // Cover-fit with a slow zoom so stills feel alive.
-        const img = ph.img, zoom = 1 + .06 * clamp((lt - i * .3) / s.dur);
-        const sc = Math.max(iw / img.naturalWidth, ih / img.naturalHeight) * zoom;
-        const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
-        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
-        ctx.restore();
-        ctx.restore();
-      });
-      footer(C.white, year, lt);
     }
     else if (s.kind === 'summary') {
       fillBg(C.corp);
@@ -606,12 +599,12 @@ Payroll accuracy - 99.9%</textarea>
       setSpacing(0);
       textLines([`${year} Wrapped`], fitSingle(`${year} Wrapped`, 800, DISPLAY, 96, W - 320), 96, 250, 370, C.white, lt, .25, { align: 'left' });
 
-      const n = sceneCfg.tiles.length, cols = n > 1 ? 2 : 1, rows = Math.ceil(n / cols);
+      const n = sceneCfg.stats.length, cols = n > 1 ? 2 : 1, rows = Math.ceil(n / cols);
       const gx = 64, gy = 560, gap = 28, areaH = H - gy - 120;
       const tw0 = (W - gx * 2 - gap * (cols - 1)) / cols;
       const th = Math.min(330, (areaH - gap * (rows - 1)) / rows);
       const tileCols = [C.red, C.pink, C.eViolet, C.eBlue, C.purple, C.lightRed, C.lightViolet];
-      sceneCfg.tiles.forEach((st, i) => {
+      sceneCfg.stats.forEach((st, i) => {
         const c = i % cols, r = Math.floor(i / cols);
         const x = gx + c * (tw0 + gap), y = gy + r * (th + gap);
         // An odd last tile spans both columns rather than sitting alone.
@@ -626,7 +619,7 @@ Payroll accuracy - 99.9%</textarea>
         ctx.font = valF;
         const vs = parseFloat(valF.split(' ')[1]);
         ctx.fillText(fmtValue(pv, pv.num === null ? 1 : easeOut(prog(lt, .6 + i * .14, 1))), 32, 32 + vs * .9);
-        const lf = fitWrap(st.label, 600, BODY, Math.min(40, th * .14), 22, tw - 64, 3);
+        const lf = fitWrap(st.label, 600, BODY, Math.min(40, th * .14), 22, tw - 64, 2);
         ctx.font = lf.font;
         lf.lines.forEach((ln, k) => ctx.fillText(ln, 32, 32 + vs * .9 + 26 + lf.size * (k + 1) * 1.15));
         ctx.restore();
@@ -686,16 +679,24 @@ Payroll accuracy - 99.9%</textarea>
       year: $('year').value.trim() || String(new Date().getFullYear()),
       pace: parseFloat($('pace').value),
       stats: stats.filter(s => s.label.trim() || String(s.value).trim()),
-      charity: readCharity(),
-      caption: $('chCaption').value.trim() || 'Out in the community',
       photos: photos.slice(0, MAX_PHOTOS),
-      get tiles() { return this.charity ? this.stats.concat([this.charity]) : this.stats; }
+      photoStat: currentPhotoStat()
     };
   }
-  function readCharity() {
-    const value = $('chValue').value.trim();
-    if (!value) return null;
-    return { lead: $('chLead').value.trim(), value, label: $('chLabel').value.trim() || 'raised for charity' };
+  // The chosen stat, or by default the one about the event.
+  function currentPhotoStat() {
+    if (photoStat && stats.includes(photoStat)) return photoStat;
+    return stats.find(s => /event/i.test(s.label)) || stats[0] || null;
+  }
+  function renderPhotoTarget() {
+    const sel = $('photoStat'), cur = currentPhotoStat();
+    sel.innerHTML = '';
+    stats.forEach((s, i) => {
+      const o = document.createElement('option');
+      o.value = i; o.textContent = `${i + 1}. ${s.label || s.value || 'Untitled stat'}`;
+      o.selected = s === cur;
+      sel.appendChild(o);
+    });
   }
 
   function renderStats() {
@@ -718,7 +719,7 @@ Payroll accuracy - 99.9%</textarea>
       lead.value = s.lead; val.value = s.value; lab.value = s.label;
       lead.addEventListener('input', () => { s.lead = lead.value; changed(); });
       val.addEventListener('input', () => { s.value = val.value; changed(); });
-      lab.addEventListener('input', () => { s.label = lab.value; changed(); });
+      lab.addEventListener('input', () => { s.label = lab.value; renderPhotoTarget(); changed(); });
       row.querySelector('.tools').addEventListener('click', e => {
         const act = e.target.closest('button')?.dataset.act;
         if (!act) return;
@@ -729,6 +730,7 @@ Payroll accuracy - 99.9%</textarea>
       });
       box.appendChild(row);
     });
+    renderPhotoTarget();
   }
 
   function parsePaste(text) {
@@ -883,12 +885,12 @@ Payroll accuracy - 99.9%</textarea>
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
 
-  // ---------- Charity photos ----------
+  // ---------- Event photos ----------
   function renderPhotos() {
     const box = $('photos'); box.innerHTML = '';
     photos.forEach((ph, i) => {
       const d = document.createElement('div'); d.className = 'photo';
-      const im = document.createElement('img'); im.src = ph.src; im.alt = `Charity photo ${i + 1}`;
+      const im = document.createElement('img'); im.src = ph.src; im.alt = `Event photo ${i + 1}`;
       const b = document.createElement('button'); b.type = 'button'; b.textContent = '✕'; b.setAttribute('aria-label', `Remove photo ${i + 1}`);
       b.addEventListener('click', () => { photos.splice(i, 1); renderPhotos(); changed(); });
       d.append(im, b); box.appendChild(d);
@@ -912,16 +914,15 @@ Payroll accuracy - 99.9%</textarea>
 
   // ---------- Persistence (per-browser convenience) ----------
   function save() {
-    try { localStorage.setItem('mhrw', JSON.stringify({ y: $('year').value, p: $('pace').value, stats, ch: ['chLead', 'chValue', 'chLabel', 'chCaption'].map(id => $(id).value) })); } catch (e) { }
+    try { localStorage.setItem('mhrw7', JSON.stringify({ y: $('year').value, p: $('pace').value, stats, ps: stats.indexOf(currentPhotoStat()) })); } catch (e) { }
   }
   function load() {
     try {
-      const d = JSON.parse(localStorage.getItem('mhrw') || 'null');
+      const d = JSON.parse(localStorage.getItem('mhrw7') || 'null');
       if (!d) return false;
       $('year').value = d.y ?? $('year').value;
-      if (Array.isArray(d.ch)) ['chLead', 'chValue', 'chLabel', 'chCaption'].forEach((id, i) => { if (typeof d.ch[i] === 'string') $(id).value = d.ch[i]; });
       $('pace').value = d.p ?? $('pace').value;
-      if (Array.isArray(d.stats) && d.stats.length) { stats = d.stats; return true; }
+      if (Array.isArray(d.stats) && d.stats.length) { stats = d.stats; photoStat = stats[d.ps] || null; return true; }
     } catch (e) { }
     return false;
   }
@@ -934,7 +935,8 @@ Payroll accuracy - 99.9%</textarea>
     $('parseMsg').textContent = `Loaded ${parsed.length} stat${parsed.length > 1 ? 's' : ''}.`;
   });
   $('addStat').addEventListener('click', () => { stats.push({ lead: LEADS[stats.length % LEADS.length], value: '100', label: 'New stat' }); renderStats(); changed(); });
-  ['year', 'chLead', 'chValue', 'chLabel', 'chCaption'].forEach(id => $(id).addEventListener('input', changed));
+  $('year').addEventListener('input', changed);
+  $('photoStat').addEventListener('change', () => { photoStat = stats[+$('photoStat').value] || null; changed(); });
   $('pace').addEventListener('input', () => { $('paceOut').textContent = parseFloat($('pace').value).toFixed(1) + 's'; changed(); });
   $('volume').addEventListener('input', () => { $('volumeOut').textContent = $('volume').value + '%'; if (gainNode && actx && playing) gainNode.gain.setValueAtTime(parseFloat($('volume').value) / 100, actx.currentTime); });
   $('audioStart').addEventListener('input', () => { $('audioStartOut').textContent = $('audioStart').value + 's'; if (playing) { pause(); play(); } });

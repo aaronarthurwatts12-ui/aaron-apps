@@ -17,4 +17,4 @@ _Coming soon._
 
 ## MHR Wrapped
 
-`mhr-wrapped/index.html` is the MHR-only version of the same video builder, for MHR's own year in numbers: customers onboarded, customer queries solved, people paid via MHR software and payroll accuracy. A charity section adds a money-raised slide and a photo slide with up to four pictures of MHR colleagues at charity events. It is used the same way as People First Wrapped.
+`mhr-wrapped/index.html` is the MHR-only version of the same video builder, for MHR's own year in numbers. It comes pre-loaded with seven stats: new customers onboarded, customers re-signed, people paid via MHR software, payroll accuracy, customer queries solved, attendees at MHR's biggest ever event, and money raised for charity. Up to four photos can be added to one stat's slide (by default the event slide). It is used the same way as People First Wrapped.
