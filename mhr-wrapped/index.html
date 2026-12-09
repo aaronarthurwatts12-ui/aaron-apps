@@ -521,13 +521,25 @@ Raised for charity - £1,716,362</textarea>
     if (s.kind === 'intro') {
       gradientBg(lt);
       motifs.waves(lt, { a: 'rgba(255,255,255,.55)', b: 'rgba(255,255,255,.25)' });
-      drawLogo(W / 2, 560, 340, 'red', easeBack(prog(lt, .1, .6)));
-      ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 24;
-      textLines([`Our ${year}`], fitSingle(`Our ${year}`, 800, DISPLAY, 200, W * .88), 200, W / 2, 1110, C.white, lt, .6);
+      // Lockup reads "[MHR logo] 2026" with the Wrapped pill beneath: MHR 2026 Wrapped.
+      const ls = 250, gapX = 44, rowY = 820;
+      const yFont = fitSingle(String(year), 800, DISPLAY, 270, W * .86 - ls - gapX);
+      ctx.font = yFont;
+      const yw = ctx.measureText(String(year)).width, ys = parseFloat(yFont.split(' ')[1]);
+      const gx = W / 2 - (ls + gapX + yw) / 2;
+      drawLogo(gx + ls / 2, rowY, ls, 'red', easeBack(prog(lt, .1, .6)));
+      const yp = easeOut(prog(lt, .5, .6));
+      if (yp > 0) {
+        ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 24;
+        ctx.globalAlpha = yp; ctx.fillStyle = C.white; ctx.font = yFont;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(String(year), gx + ls + gapX + (1 - yp) * 60, rowY + ys * .36);
+        ctx.globalAlpha = 1;
+      }
       // "Wrapped" on a Corporate Blue pill
       const p = easeBack(prog(lt, 1.0, .6));
       if (p > 0) {
-        ctx.save(); ctx.translate(W / 2, 1330); ctx.scale(p, p); ctx.rotate(-.04);
+        ctx.save(); ctx.translate(W / 2, 1150); ctx.scale(p, p); ctx.rotate(-.04);
         ctx.shadowColor = 'transparent';
         ctx.font = `800 140px ${DISPLAY}`;
         const pw = ctx.measureText('Wrapped').width + 120;
@@ -537,7 +549,7 @@ Raised for charity - £1,716,362</textarea>
         ctx.restore();
       }
       ctx.shadowColor = 'transparent';
-      textLines(['Let\'s look back at the year.'], `500 48px ${BODY}`, 48, W / 2, 1640, C.white, lt, 1.7);
+      textLines(['Let\'s look back at the year.'], `500 48px ${BODY}`, 48, W / 2, 1460, C.white, lt, 1.7);
     }
     else if (s.kind === 'lead') {
       fillBg(C.corp);
